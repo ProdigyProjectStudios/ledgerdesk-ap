@@ -1,0 +1,6 @@
+id,frontapp_message_id,label,check
+1efefab6-c4c0-48a9-9630-a714a76b0752,msg_2qugsxjo,Payment reminder,Final account-level disconnection notice without a specific invoice identifier
+f5cb56b0-203c-4ab8-b66d-97e7a23bd4fd,msg_2qzn8fo4,Remittance,Remittance advice identified from subject and attached advice
+040969bf-78fb-4ac1-941a-4d18cb70e0a6,msg_2qu6mej8,Other,Allocation of an existing overpayment despite past-due wording in the subject
+077cc36f-57d5-4cc4-98e8-ee3e2b5576b2,msg_2qrxec5w,Other,Latest author requests missing invoices in a thread with an overdue subject
+06a8a74b-8d9e-47a8-9e3a-b82483c7598f,msg_2qru6wd0,Payment reminder,Overdue collection warns of potential service interruption and includes a credit

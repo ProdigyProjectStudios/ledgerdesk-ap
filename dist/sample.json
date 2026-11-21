@@ -1,0 +1,167 @@
+{
+  "messages": [
+    {
+      "id": "msg_demo001",
+      "thread": "thread-Northline Office",
+      "date": "2026-08-24",
+      "vendor": "Northline Office",
+      "subject": "Invoice INV-1042 for office supplies",
+      "type": "Invoice",
+      "quote": "Invoice INV-1042. Invoice total $420.00. Please pay by September 7, 2026.",
+      "direct": true,
+      "why": "Sample evidence",
+      "refs": [
+        "INV-1042"
+      ],
+      "stage": null,
+      "files": [
+        "fil_demo001"
+      ],
+      "issues": []
+    },
+    {
+      "id": "msg_demo002",
+      "thread": "thread-Northline Office",
+      "date": "2026-09-08",
+      "vendor": "Northline Office",
+      "subject": "Payment reminder for INV-1042",
+      "type": "Payment reminder",
+      "quote": "Our invoice INV-1042 is now due. Please confirm your payment date.",
+      "direct": true,
+      "why": "Sample evidence",
+      "refs": [
+        "INV-1042"
+      ],
+      "stage": "Reminder",
+      "files": [],
+      "issues": [],
+      "matches": [
+        {
+          "ref": "INV-1042",
+          "state": "Located",
+          "m": "msg_demo001",
+          "f": "fil_demo001",
+          "timing": "Earlier in the inbox"
+        }
+      ]
+    },
+    {
+      "id": "msg_demo003",
+      "thread": "thread-Northline Office",
+      "date": "2026-09-15",
+      "vendor": "Northline Office",
+      "subject": "Second notice for INV-1042",
+      "type": "Payment reminder",
+      "quote": "This is our second notice for invoice INV-1042.",
+      "direct": true,
+      "why": "Sample evidence",
+      "refs": [
+        "INV-1042"
+      ],
+      "stage": "Escalation",
+      "files": [],
+      "issues": [],
+      "matches": [
+        {
+          "ref": "INV-1042",
+          "state": "Located",
+          "m": "msg_demo001",
+          "f": "fil_demo001",
+          "timing": "Earlier in the inbox"
+        }
+      ]
+    },
+    {
+      "id": "msg_demo004",
+      "thread": "thread-Harbour Power",
+      "date": "2026-09-23",
+      "vendor": "Harbour Power",
+      "subject": "Final notice before service interruption",
+      "type": "Payment reminder",
+      "quote": "Please pay the account balance by October 2. This is the final notice before disconnection.",
+      "direct": true,
+      "why": "Sample evidence",
+      "refs": [],
+      "stage": "Final notice",
+      "files": [],
+      "issues": [],
+      "matches": []
+    },
+    {
+      "id": "msg_demo005",
+      "thread": "thread-Harbour Power",
+      "date": "2026-09-24",
+      "vendor": "Harbour Power",
+      "subject": "September account statement",
+      "type": "Statement",
+      "quote": "Your monthly account statement is attached.",
+      "direct": true,
+      "why": "Sample evidence",
+      "refs": [],
+      "stage": null,
+      "files": [
+        "fil_demo002"
+      ],
+      "issues": [
+        "Attachment \u00b7 missing"
+      ]
+    },
+    {
+      "id": "msg_demo006",
+      "thread": "thread-Northline Office",
+      "date": "2026-09-30",
+      "vendor": "Northline Office",
+      "subject": "Payment received",
+      "type": "Remittance",
+      "quote": "We received your payment. Thank you.",
+      "direct": true,
+      "why": "Sample evidence",
+      "refs": [],
+      "stage": null,
+      "files": [],
+      "issues": []
+    }
+  ],
+  "docs": {
+    "fil_demo001": {
+      "id": "fil_demo001",
+      "m": "msg_demo001",
+      "name": "Invoice_INV-1042.pdf",
+      "type": "Invoice",
+      "why": "Invoice heading",
+      "status": "read",
+      "method": "pdf",
+      "reason": "",
+      "inline": false,
+      "fields": {
+        "number": "INV-1042",
+        "date": "2026-08-24",
+        "due": "2026-09-07",
+        "total": 420.0,
+        "currency": "USD",
+        "vendor": "Northline Office",
+        "evidence": {
+          "number": "Invoice number INV-1042",
+          "total": "Invoice total $420.00",
+          "due": "Due September 7, 2026"
+        }
+      }
+    },
+    "fil_demo002": {
+      "id": "fil_demo002",
+      "m": "msg_demo005",
+      "name": "September-statement.pdf",
+      "type": "Statement",
+      "why": "Statement heading",
+      "status": "missing",
+      "method": "",
+      "reason": "Referenced in the database and absent from the archive.",
+      "inline": false
+    }
+  },
+  "eval": [],
+  "model": {
+    "seeds": 0,
+    "inferred": 0
+  }
+}

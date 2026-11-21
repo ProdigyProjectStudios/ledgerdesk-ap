@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+private/
+dist/corpus.json.gz
+dist/corpus.json
+.openai/
+*.sql
+*.zip
+node_modules/

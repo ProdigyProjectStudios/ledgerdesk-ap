@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#102824" />
+    <meta
+      name="description"
+      content="Investigate accounts payable messages, trace invoices to evidence, and review exceptions."
+    />
+    <title>Ledgerdesk · Accounts payable</title>
+    <link rel="icon" href="./mark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <a href="#main" class="skip">Skip to workspace</a>
+    <div class="shell">
+      <aside class="rail">
+        <div class="brand">
+          <span class="mark" aria-hidden="true"><i></i><i></i><i></i></span
+          >Ledgerdesk
+        </div>
+        <div class="workspace">
+          <span class="workspace-mark">AP</span>
+          <div>Accounts payable<small>Investigation workspace</small></div>
+        </div>
+        <nav aria-label="Workspace">
+          <button data-view="desk" class="active">
+            <span data-icon="desk"></span>Investigation desk
+          </button>
+          <button data-view="evidence">
+            <span data-icon="files"></span>Evidence index
+          </button>
+          <button data-view="review">
+            <span data-icon="flag"></span>Review queue
+          </button>
+          <button data-view="quality">
+            <span data-icon="bars"></span>Quality report
+          </button>
+        </nav>
+        <div class="rail-bottom">
+          <span data-icon="database"></span>
+          <div>
+            Assessment snapshot<small id="rail-date"
+              >Loading source index…</small
+            >
+          </div>
+        </div>
+      </aside>
+      <div class="stage">
+        <header class="top">
+          <span
+            ><span class="top-brand">Ledgerdesk</span
+            ><span class="crumb">Workspace &nbsp; / &nbsp; </span
+            ><strong id="top-view">Investigation desk</strong></span
+          ><span class="status"><i></i>Read-only</span>
+        </header>
+        <main id="main" tabindex="-1">
+          <div class="loading" role="status">Opening the evidence index…</div>
+        </main>
+      </div>
+    </div>
+    <dialog id="drawer" aria-labelledby="drawer-title">
+      <div id="drawer-content"></div>
+    </dialog>
+    <script type="module" src="./app.mjs"></script>
+  </body>
+</html>

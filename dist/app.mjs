@@ -14,6 +14,11 @@ const $ = (s) => document.querySelector(s),
   main = $("main"),
   drawer = $("#drawer");
 const paths = {
+  spark:
+    '<path d="M12 3c1 5 3 7 8 8-5 1-7 3-8 8-1-5-3-7-8-8 5-1 7-3 8-8Z"/><path d="m19 3 .7 2.3L22 6l-2.3.7L19 9l-.7-2.3L16 6l2.3-.7z"/>',
+  download: '<path d="M12 3v11m-4-4 4 4 4-4M4 16v4h16v-4"/>',
+  layers: '<path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/>',
+
   desk: '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 9v12"/>',
   files: '<path d="M4 5h6l2 3h8v11H4z"/><path d="M6 3h6l2 3"/>',
   flag: '<path d="M5 21V4m0 1c5-5 9 4 15-1v11c-6 5-10-4-15 1"/>',
@@ -137,27 +142,32 @@ function head(title, sub, action = "") {
     "</div>"
   );
 }
-function metric(label, val, glyph, to) {
-  return (
-    '<button class="metric" data-go="' +
-    to +
-    '"><span class="m-label">' +
-    e(label) +
-    '</span><span class="tile">' +
-    icon(glyph) +
-    "</span><b>" +
-    fmt(val) +
-    "</b></button>"
-  );
+function metric(label, val, glyph, to, series) {
+  const peak = Math.max(1, ...series);
+  const bars = series
+    .map((n) => '<i style="--level:' + (n / peak).toFixed(3) + '"></i>')
+    .join("");
+  return `<button class="metric" data-go="${e(to)}"><span class="m-label"><span class="tile">${icon(glyph)}</span>${e(label)}</span><b>${fmt(val)}</b><span class="microchart" aria-hidden="true">${bars}</span></button>`;
 }
 function vendorTable(groups) {
   return t(
     ["Vendor", "Highest stage", "Chases"],
-    groups.map((g) => [
-      btn(e(g.vendor), "vendor", g.vendor),
-      tag(g.stage),
-      '<span class="num">' + fmt(g.count) + "</span>",
-    ]),
+    groups.map((g) => {
+      const initials = g.vendor
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((w) => w.charAt(0))
+        .join("")
+        .toUpperCase();
+      const tone =
+        [...g.vendor].reduce((sum, c) => sum + c.charCodeAt(0), 0) % 5;
+      const identity = `<span aria-hidden="true" class="monogram tone-${tone}">${e(initials)}</span><span>${e(g.vendor)}</span>`;
+      return [
+        btn(identity, "vendor", g.vendor, "plain vendor-name"),
+        tag(g.stage),
+        '<span class="num">' + fmt(g.count) + "</span>",
+      ];
+    }),
   );
 }
 function messageTable(ms) {
@@ -250,17 +260,11 @@ function composer() {
     .flatMap((m) => m.matches || [])
     .filter((x) => x.state === "Located");
   const trace = located.find((x) => x.ref === "INV00394331") || located[0];
-  return (
-    '<section class="hero"><div class="hero-head">' +
-    icon("chat") +
-    '<h2>Ask the inbox</h2></div><form class="composer" id="ask-form"><input id="question" aria-label="Ask a question about the inbox" maxlength="500" placeholder="Which vendors escalated a payment chase?" required autocomplete="off"><button class="primary" type="submit">Ask</button></form><div class="prompts">' +
-    prompt("Which vendors sent final notices?", "Final notices") +
-    prompt("Which chases are missing invoice evidence?", "Unmatched chases") +
-    (trace ? prompt("Trace invoice " + trace.ref, "Trace an invoice") : "") +
-    prompt("Show the largest invoices", "Largest invoices") +
-    prompt("How accurate are the classifications?", "Check accuracy") +
-    "</div></section>"
-  );
+  return `<section class="hero" aria-labelledby="ask-heading"><div class="hero-content">
+    <h2 id="ask-heading">Ask the <em>inbox.</em></h2>
+    <form class="composer" id="ask-form">${icon("spark")}<input id="question" aria-label="Ask a question about the inbox" maxlength="500" placeholder="Ask about a vendor, invoice or payment…" required autocomplete="off"><button class="primary" type="submit">Ask</button></form>
+    <div class="prompts">${prompt("Which vendors sent final notices?", "Final notices")}${prompt("Which chases are missing invoice evidence?", "Unmatched chases")}${trace ? prompt("Trace invoice " + trace.ref, "Trace an invoice") : prompt("Show the largest invoices", "Largest invoices")}</div>
+  </div></section>`;
 }
 function renderAnswer() {
   if (!current) return "";
@@ -363,9 +367,31 @@ function desk() {
   const start = new Date(ms[0].date + "T00:00:00Z"),
     end = new Date(ms.at(-1).date + "T00:00:00Z"),
     bars = [];
+  const dailyMetrics = new Map();
+  for (const m of ms) {
+    const entry = dailyMetrics.get(m.date) || {
+      messages: 0,
+      files: 0,
+      vendors: new Set(),
+    };
+    entry.messages++;
+    entry.files += m.files.length;
+    if (
+      m.direct &&
+      m.type === "Payment reminder" &&
+      m.vendor !== "Unresolved vendor"
+    )
+      entry.vendors.add(m.vendor);
+    dailyMetrics.set(m.date, entry);
+  }
+  const series = [[], [], []];
   for (let x = +start; x <= +end; x += 86400000) {
     const iso = new Date(x).toISOString().slice(0, 10),
       v = day[iso] || 0;
+    const dayTotals = dailyMetrics.get(iso);
+    series[0].push(dayTotals?.messages || 0);
+    series[1].push(dayTotals?.files || 0);
+    series[2].push(dayTotals?.vendors.size || 0);
     bars.push(
       '<span title="' +
         iso +
@@ -381,13 +407,19 @@ function desk() {
       names.desk,
       "Trace vendor chases back to the invoices behind them.",
     ) +
-    '<div class="metrics">' +
-    metric("Indexed messages", ms.length, "mail", "evidence") +
-    metric("Attachment references", index.docs.length, "clip", "attachments") +
-    metric("Vendors chasing payment", g.length, "pulse", "vendors") +
-    "</div>" +
     composer() +
     renderAnswer() +
+    '<div class="metrics">' +
+    metric("Indexed messages", ms.length, "mail", "evidence", series[0]) +
+    metric(
+      "Attachment references",
+      index.docs.length,
+      "clip",
+      "attachments",
+      series[1],
+    ) +
+    metric("Vendors chasing payment", g.length, "pulse", "vendors", series[2]) +
+    "</div>" +
     '<div class="columns"><section class="card">' +
     head(
       "Vendor watchlist",

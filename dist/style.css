@@ -304,11 +304,7 @@ h3 {
   isolation: isolate;
   overflow: hidden;
   background-color: #032d24;
-  background-image:
-    linear-gradient(90deg, #00271ebf 0%, #00271e55 46%, transparent 72%),
-    url("./ledger-glass.webp");
-  background-size: cover;
-  background-position: center 52%;
+
   color: #fff;
   border-radius: 17px;
   margin-bottom: 18px;
@@ -1168,28 +1164,5 @@ dialog::backdrop {
   }
   .page-head p {
     font-size: 0.9rem;
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  button,
-  a {
-    transition:
-      background-color 0.15s,
-      border-color 0.15s,
-      box-shadow 0.15s;
-  }
-  .answer,
-  dialog[open] {
-    animation: ld-enter 0.18s ease-out;
-  }
-  @keyframes ld-enter {
-    from {
-      opacity: 0.5;
-      transform: translateY(3px);
-    }
-    to {
-      opacity: 1;
-      transform: none;
-    }
   }
 }

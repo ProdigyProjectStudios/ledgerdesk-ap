@@ -1,4 +1,9 @@
 import {
+  followNavigation,
+  installWorkspaceMotion,
+  prefersReducedMotion,
+} from "./motion.mjs";
+import {
   createIndex,
   answer,
   quality,
@@ -13,6 +18,8 @@ import {
 const $ = (s) => document.querySelector(s),
   main = $("main"),
   drawer = $("#drawer");
+const navigation = document.querySelector('nav[aria-label="Workspace"]');
+installWorkspaceMotion(main, navigation);
 const paths = {
   spark:
     '<path d="M12 3c1 5 3 7 8 8-5 1-7 3-8 8-1-5-3-7-8-8 5-1 7-3 8-8Z"/><path d="m19 3 .7 2.3L22 6l-2.3.7L19 9l-.7-2.3L16 6l2.3-.7z"/>',
@@ -91,7 +98,10 @@ const t = (heads, rows) =>
       "</tr></thead><tbody>" +
       rows
         .map(
-          (r) => "<tr>" + r.map((x) => "<td>" + x + "</td>").join("") + "</tr>",
+          (r, i) =>
+            `<tr style="--order:${Math.min(i, 8)}">` +
+            r.map((x) => "<td>" + x + "</td>").join("") +
+            "</tr>",
         )
         .join("") +
       "</tbody></table></div>"
@@ -260,7 +270,7 @@ function composer() {
     .flatMap((m) => m.matches || [])
     .filter((x) => x.state === "Located");
   const trace = located.find((x) => x.ref === "INV00394331") || located[0];
-  return `<section class="hero" aria-labelledby="ask-heading"><div class="hero-content">
+  return `<section class="hero" aria-labelledby="ask-heading"><div aria-hidden="true" class="hero-art"></div><div class="hero-content">
     <h2 id="ask-heading">Ask the <em>inbox.</em></h2>
     <form class="composer" id="ask-form">${icon("spark")}<input id="question" aria-label="Ask a question about the inbox" maxlength="500" placeholder="Ask about a vendor, invoice or payment…" required autocomplete="off"><button class="primary" type="submit">Ask</button></form>
     <div class="prompts">${prompt("Which vendors sent final notices?", "Final notices")}${prompt("Which chases are missing invoice evidence?", "Unmatched chases")}${trace ? prompt("Trace invoice " + trace.ref, "Trace an invoice") : prompt("Show the largest invoices", "Largest invoices")}</div>
@@ -487,6 +497,41 @@ function reviewTable(ms) {
     ]),
   );
 }
+// The distribution describes the whole view. Search and category filters act on the table below.
+function distribution(base, review, docs, vendors) {
+  const entries = Object.entries(
+    counts(
+      base.flatMap((row) =>
+        review
+          ? row.issues
+          : [docs ? row.status : vendors ? row.stage : row.type],
+      ),
+    ),
+  ).sort((a, b) => b[1] - a[1]);
+  if (!entries.length) return "";
+  const title = review
+    ? "Review flag occurrences"
+    : docs
+      ? "Attachment read status"
+      : vendors
+        ? "Highest chase stage"
+        : "Message classifications";
+  const total = entries.reduce((sum, [, n]) => sum + n, 0);
+  const strip = entries
+    .map(
+      ([key, n], i) =>
+        `<i class="hue-${i % 6}" style="flex:${n};--order:${Math.min(i, 8)}" title="${e(key)} · ${fmt(n)}"></i>`,
+    )
+    .join("");
+  const legend = entries
+    .slice(0, 4)
+    .map(
+      ([key, n], i) =>
+        `<button class="dist-key hue-${i % 6}" data-slice="${e(key)}" aria-pressed="${category === key}"><i aria-hidden="true"></i>${e(key)} <b>${fmt(n)}</b></button>`,
+    )
+    .join("");
+  return `<section class="distribution" aria-label="${e(title)}"><div class="dist-label">${e(title)}<span>${fmt(total)} total</span></div><div class="dist-strip" aria-hidden="true">${strip}</div><div class="dist-legend">${legend}</div></section>`;
+}
 function evidence() {
   const review = view === "review",
     vs = view === "vendors",
@@ -539,6 +584,7 @@ function evidence() {
             ? "Inspect missing evidence and uncertain classifications."
             : "Search source messages by vendor, subject, invoice reference, or ID.",
     ) +
+    distribution(base, review, docs, vs) +
     '<div class="toolbar"><input id="filter" placeholder="Search ' +
     (vs ? "vendors" : docs ? "attachments" : "messages") +
     '…" aria-label="Search records" value="' +
@@ -613,8 +659,12 @@ function qualityView() {
       "Message classification",
       "Independent assistant-labelled reference sample",
     ) +
-    '<div class="pad"><div class="big">' +
+    '<div class="pad"><div class="score-summary"><div class="big">' +
     (scored == null ? "—" : scored + "%") +
+    "</div>" +
+    (scored == null
+      ? ""
+      : `<span class="score-dial" style="--score:${scored}%" aria-hidden="true"></span>`) +
     "</div><p>" +
     q.correct +
     " of " +
@@ -686,7 +736,9 @@ function qualityView() {
       : "")
   );
 }
-function render() {
+function render(motion = "still") {
+  main.dataset.view = view;
+  main.dataset.motion = motion;
   $("#top-view").textContent =
     names[view] ||
     { vendors: "Vendor watchlist", attachments: "Attachment index" }[view];
@@ -702,6 +754,7 @@ function render() {
     if (active) b.setAttribute("aria-current", "page");
     else b.removeAttribute("aria-current");
   });
+  followNavigation(navigation);
   main.innerHTML =
     (example
       ? '<div class="muted-box" style="margin-bottom:15px">Sample workspace · fictional records. Import the assessment snapshot for full coverage.</div>'
@@ -869,11 +922,12 @@ function showSource(id, push = true) {
   if (doc)
     drawer.querySelector("details[open]")?.scrollIntoView({ block: "nearest" });
 }
-function navigate(v) {
+function navigate(v, selectedCategory = "") {
   view = v;
-  filter = category = "";
+  filter = "";
+  category = selectedCategory;
   page = 0;
-  render();
+  render("scene");
   window.scrollTo(0, 0);
 }
 function ask(q) {
@@ -884,8 +938,11 @@ function ask(q) {
   history.push(current);
   if (history.length > 18) history.shift();
   view = "desk";
-  render();
-  $(".answer")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  render("answer");
+  $(".answer")?.scrollIntoView({
+    behavior: prefersReducedMotion() ? "instant" : "smooth",
+    block: "nearest",
+  });
   if (result.open) showSource(result.open);
 }
 document.addEventListener("submit", (ev) => {
@@ -909,9 +966,14 @@ document.addEventListener("click", (ev) => {
     drawerTrail.pop();
     showSource(drawerTrail.at(-1), false);
   } else if (a.status) {
-    navigate("attachments");
-    category = a.status;
-    render();
+    navigate("attachments", a.status);
+  } else if (a.slice) {
+    category = category === a.slice ? "" : a.slice;
+    page = 0;
+    render("results");
+    [...main.querySelectorAll("[data-slice]")]
+      .find((key) => key.dataset.slice === a.slice)
+      ?.focus({ preventScroll: true });
   } else if (a.clear) {
     current = null;
     context = {};
@@ -920,10 +982,10 @@ document.addEventListener("click", (ev) => {
   } else if (a.previous !== undefined) {
     current = history[Number(a.previous)];
     context = current.result.context;
-    render();
+    render("answer");
   } else if (a.page) {
     page += Number(a.page);
-    render();
+    render("results");
   } else if (a.expand) {
     const { rows, kind } = current.result;
     $("#drawer-content").innerHTML =
@@ -969,7 +1031,8 @@ document.addEventListener("change", (ev) => {
   if (ev.target.id === "category") {
     category = ev.target.value;
     page = 0;
-    render();
+    render("results");
+    $("#category").focus({ preventScroll: true });
   }
 });
 try {
@@ -1006,7 +1069,7 @@ try {
     short(db.messages.at(-1).date) +
     " " +
     db.messages.at(-1).date.slice(0, 4);
-  render();
+  render("scene");
 } catch (err) {
   main.innerHTML =
     '<div class="card pad"><h2>Could not open the evidence index</h2><p>' +

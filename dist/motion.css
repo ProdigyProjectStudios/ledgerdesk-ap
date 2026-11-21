@@ -1,0 +1,492 @@
+/* Stationary surfaces and their motion share the same palette and reading order. */
+:root {
+  --glide: cubic-bezier(0.2, 0.76, 0.22, 1);
+  --settle: cubic-bezier(0.16, 1, 0.3, 1);
+}
+.rail nav {
+  position: relative;
+  isolation: isolate;
+}
+.nav-selection {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: 9px;
+  background: linear-gradient(108deg, #daf0e0, #e6f2e9);
+  box-shadow: inset 0 0 0 1px #8eb39b38;
+  opacity: 0;
+}
+.has-selection .nav-selection {
+  opacity: 1;
+}
+.rail nav.has-selection button.active {
+  background: transparent;
+}
+.hero {
+  background-color: #03291e;
+  border: 1px solid #173e30;
+  box-shadow:
+    0 13px 28px -23px #002a1ddb,
+    inset 0 0 0 1px #fff1;
+}
+.hero-art {
+  pointer-events: none;
+  position: absolute;
+  inset: -2%;
+  z-index: -1;
+  background:
+    linear-gradient(90deg, #00271ebf 0%, #00271e55 46%, transparent 72%),
+    url("./ledger-glass.webp") center 52% / cover no-repeat;
+}
+.hero-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: linear-gradient(
+    112deg,
+    transparent 46%,
+    #9cf7d435 54%,
+    #e1e6ff36 57%,
+    transparent 65%
+  );
+  mix-blend-mode: screen;
+}
+.hero-content {
+  position: relative;
+}
+.hero h2 em {
+  color: #d0fae0;
+}
+.top {
+  background: linear-gradient(100deg, #ffffffad, #f7faf8);
+}
+.distribution {
+  margin: 0 0 20px;
+  padding: 17px 19px 13px;
+  background: linear-gradient(117deg, white 55%, #f1f7f4);
+  border: 1px solid var(--line);
+  border-radius: 13px;
+}
+.dist-label {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 0.96rem;
+  font-weight: 640;
+  letter-spacing: -0.02em;
+}
+.dist-label span {
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.dist-strip {
+  display: flex;
+  gap: 2px;
+  height: 6px;
+  overflow: hidden;
+  margin: 13px 0 9px;
+  border-radius: 4px;
+}
+.dist-strip i,
+.dist-key i {
+  background: var(--hue);
+}
+.hue-0 {
+  --hue: #37836a;
+}
+.hue-1 {
+  --hue: #7895c6;
+}
+.hue-2 {
+  --hue: #ac91c4;
+}
+.hue-3 {
+  --hue: #d8aa76;
+}
+.hue-4 {
+  --hue: #659ba6;
+}
+.hue-5 {
+  --hue: #8a9c8a;
+}
+main[data-view="review"] .hue-0 {
+  --hue: #bb8059;
+}
+main[data-view="attachments"] .hue-0 {
+  --hue: #548a9e;
+}
+.dist-legend {
+  display: flex;
+  gap: 3px 10px;
+  flex-wrap: wrap;
+}
+.dist-key {
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding: 3px 5px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  color: #42564c;
+  font-size: 0.83rem;
+}
+.dist-key i {
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  flex: none;
+}
+.dist-key b {
+  font-variant-numeric: tabular-nums;
+  font-weight: 620;
+  color: #253c30;
+}
+.dist-key:hover,
+.dist-key[aria-pressed="true"] {
+  background: #edf3ef;
+  border-color: #c9d7ce;
+}
+.score-summary {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  justify-content: space-between;
+}
+@property --dial-progress {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+.score-dial {
+  --dial-progress: var(--score);
+  width: 51px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: conic-gradient(
+    from -90deg,
+    #22614d 0%,
+    #66bc8f var(--dial-progress),
+    #e5ede7 var(--dial-progress)
+  );
+  mask: radial-gradient(closest-side, transparent 73%, black 76%);
+  flex: none;
+}
+.drawer-head {
+  background: #ffffffef;
+  backdrop-filter: blur(12px);
+}
+dialog::backdrop {
+  background: #0c23194d;
+}
+@media (max-width: 650px) {
+  .hero-art {
+    background-position: 65% top;
+  }
+  .distribution {
+    padding: 13px;
+  }
+  .dist-legend {
+    gap: 2px 5px;
+  }
+  .dist-key {
+    font-size: 0.8rem;
+  }
+  .score-dial {
+    width: 42px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Reveal content after navigation only; a keystroke never restarts the page. */
+  main[data-motion="scene"] .page-head h1 {
+    animation: ld-title 0.52s var(--settle) both;
+  }
+  main[data-motion="scene"] .page-head p,
+  main[data-motion="scene"] .date-chip {
+    animation: ld-rise 0.44s var(--glide) 0.035s backwards;
+  }
+  main[data-motion="scene"]
+    :is(
+      .hero,
+      .distribution,
+      .report-grid > .card,
+      .columns > .card,
+      .toolbar,
+      .metrics > .metric
+    ) {
+    animation: ld-rise 0.48s var(--settle) 0.055s backwards;
+  }
+  main[data-motion="scene"]
+    :is(.metrics, .columns, .report-grid)
+    > :nth-child(2) {
+    animation-delay: 0.095s;
+  }
+  main[data-motion="scene"] :is(.metrics, .report-grid) > :nth-child(3) {
+    animation-delay: 0.135s;
+  }
+  main[data-motion="scene"] .report-grid > :nth-child(4) {
+    animation-delay: 0.16s;
+  }
+  main[data-motion="scene"] .hero-art {
+    animation: ld-glass-arrive 1.1s var(--settle) backwards;
+  }
+  main[data-motion="scene"] .hero-art::after {
+    animation: ld-refraction 1.7s var(--glide) 0.06s both;
+  }
+  .hero-art {
+    transform: translate3d(var(--pan-x, 0), var(--pan-y, 0), 0);
+    transition: transform 0.65s var(--settle);
+  }
+  .nav-selection {
+    transition:
+      transform 0.34s var(--settle),
+      width 0.34s var(--settle),
+      height 0.34s var(--settle);
+  }
+  main[data-motion="scene"] :is(.microchart, .activity) > * {
+    animation: ld-scale-y 0.64s var(--settle) 0.1s backwards;
+    transform-origin: bottom;
+  }
+  main[data-motion="scene"] .microchart i:nth-child(3n) {
+    animation-delay: 0.16s;
+  }
+  main[data-motion="scene"] .microchart i:nth-child(3n + 1) {
+    animation-delay: 0.21s;
+  }
+  main[data-motion="scene"] :is(.bar i, .dist-strip i) {
+    transform-origin: left;
+    animation: ld-scale-x 0.68s var(--settle) 0.07s backwards;
+  }
+  main[data-motion="scene"] .score-dial {
+    animation: ld-dial 0.8s var(--settle) 0.07s backwards;
+  }
+  main:is([data-motion="scene"], [data-motion="results"]) > .card tbody tr {
+    animation: ld-row 0.28s var(--glide) calc(var(--order, 0) * 17ms) backwards;
+  }
+  main[data-view="review"][data-motion="scene"] > .card tbody tr {
+    animation-name: ld-review-row;
+  }
+  main[data-view="vendors"][data-motion="scene"] .monogram {
+    animation: ld-seal 0.36s var(--settle) calc(var(--order, 0) * 17ms)
+      backwards;
+  }
+  main[data-motion="answer"] .answer {
+    animation: ld-rise 0.38s var(--settle) both;
+  }
+  main[data-motion="answer"] .case-trail button,
+  .drawer-main > section {
+    animation: ld-row 0.38s var(--settle) 0.045s backwards;
+  }
+  main[data-motion="answer"] .case-trail button:nth-child(2),
+  .drawer-main > section:nth-of-type(2) {
+    animation-delay: 0.095s;
+  }
+  main[data-motion="answer"] .case-trail button:nth-child(3),
+  .drawer-main > section:nth-of-type(3) {
+    animation-delay: 0.135s;
+  }
+  .drawer-main {
+    animation: ld-sheet 0.35s var(--settle) backwards;
+  }
+  dialog[open] {
+    animation: ld-drawer 0.38s var(--settle);
+  }
+  dialog[open]::backdrop {
+    animation: ld-fade 0.25s ease-out;
+  }
+  @supports (transition-behavior: allow-discrete) {
+    dialog {
+      opacity: 0;
+      transform: translateX(40px);
+      transition:
+        opacity 0.17s ease-in,
+        transform 0.2s ease-in,
+        display 0.2s allow-discrete,
+        overlay 0.2s allow-discrete;
+    }
+    dialog[open] {
+      opacity: 1;
+      transform: none;
+      animation: none;
+      transition:
+        opacity 0.2s ease-out,
+        transform 0.38s var(--settle),
+        display 0.38s allow-discrete,
+        overlay 0.38s allow-discrete;
+    }
+    @starting-style {
+      dialog[open] {
+        opacity: 0;
+        transform: translateX(min(12vw, 85px));
+      }
+    }
+  }
+  .file[open] > .field-grid {
+    animation: ld-row 0.22s var(--glide);
+  }
+  .brand .mark i {
+    animation: ld-scale-y 0.58s var(--settle) backwards;
+    transform-origin: bottom;
+  }
+  .brand .mark i:nth-child(2) {
+    animation-delay: 0.055s;
+  }
+  .brand .mark i:nth-child(3) {
+    animation-delay: 0.1s;
+  }
+  button,
+  a,
+  .composer {
+    transition:
+      background-color 0.16s,
+      border-color 0.16s,
+      box-shadow 0.2s,
+      transform 0.22s var(--settle);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .metric:hover,
+    .case-trail button:hover {
+      transform: translateY(-2px);
+    }
+    .prompts button:hover,
+    .primary:hover {
+      transform: translateY(-1px);
+    }
+  }
+  button:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+  @keyframes ld-title {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+      clip-path: inset(0 0 40% 0);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+      clip-path: inset(-15%);
+    }
+  }
+  @keyframes ld-rise {
+    from {
+      opacity: 0.08;
+      transform: translateY(12px) scale(0.997);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes ld-row {
+    from {
+      opacity: 0.15;
+      transform: translateY(5px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes ld-review-row {
+    from {
+      opacity: 0.15;
+      transform: translateX(6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes ld-sheet {
+    from {
+      opacity: 0.4;
+      transform: translateX(9px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes ld-drawer {
+    from {
+      opacity: 0.3;
+      transform: translateX(min(12vw, 85px));
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes ld-fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes ld-scale-y {
+    from {
+      scale: 1 0.08;
+    }
+    to {
+      scale: 1 1;
+    }
+  }
+  @keyframes ld-scale-x {
+    from {
+      scale: 0 1;
+    }
+    to {
+      scale: 1 1;
+    }
+  }
+  @keyframes ld-seal {
+    from {
+      opacity: 0.3;
+      scale: 0.82;
+    }
+    to {
+      opacity: 1;
+      scale: 1;
+    }
+  }
+  @keyframes ld-glass-arrive {
+    from {
+      scale: 1.055;
+      translate: 1% 0;
+    }
+    to {
+      scale: 1;
+      translate: 0 0;
+    }
+  }
+  @keyframes ld-refraction {
+    0% {
+      opacity: 0;
+      transform: translateX(-22%);
+    }
+    32% {
+      opacity: 0.8;
+    }
+    100% {
+      opacity: 0;
+      transform: translateX(26%);
+    }
+  }
+  @keyframes ld-dial {
+    from {
+      --dial-progress: 0%;
+    }
+    to {
+      --dial-progress: var(--score);
+    }
+  }
+}

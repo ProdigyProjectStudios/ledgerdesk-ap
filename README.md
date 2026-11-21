@@ -2,6 +2,8 @@
 
 An evidence-backed accounts payable investigation desk. Ask which vendors chased payment, trace a reference to the original invoice, or open the review queue to see exactly what the agent could not verify.
 
+Reviewers can open the [hosted assessment workspace](https://ledgerdesk-ap-review.claritysystemsstudio.chatgpt.site) using the email address on their invitation. The hosted sidebar includes a source download.
+
 ## Run in one minute
 
 Python 3.11+ and a modern browser are sufficient for the bundled fictional example. No API keys are required.

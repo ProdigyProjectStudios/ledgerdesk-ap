@@ -994,3 +994,31 @@ dialog::backdrop {
 .case-trail .code {
   margin-top: auto;
 }
+
+.repo-link {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #d6e5d7;
+  font-size: 0.83rem;
+  padding: 12px 7px;
+  text-decoration: none;
+}
+.repo-link:hover {
+  text-decoration: underline;
+}
+.repo-link:not([hidden]) + .rail-bottom {
+  margin-top: 0;
+}
+@media (max-width: 880px) {
+  .repo-link {
+    position: absolute;
+    right: 16px;
+    top: 9px;
+    padding: 4px;
+  }
+  .repo-link .glyph {
+    width: 15px;
+  }
+}

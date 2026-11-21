@@ -246,13 +246,17 @@ function prompt(q, display = q) {
   return btn(e(display), "ask", q, "prompt");
 }
 function composer() {
+  const located = index.db.messages
+    .flatMap((m) => m.matches || [])
+    .filter((x) => x.state === "Located");
+  const trace = located.find((x) => x.ref === "INV00394331") || located[0];
   return (
     '<section class="hero"><div class="hero-head">' +
     icon("chat") +
     '<h2>Ask the inbox</h2></div><form class="composer" id="ask-form"><input id="question" aria-label="Ask a question about the inbox" maxlength="500" placeholder="Which vendors escalated a payment chase?" required autocomplete="off"><button class="primary" type="submit">Ask</button></form><div class="prompts">' +
     prompt("Which vendors sent final notices?", "Final notices") +
     prompt("Which chases are missing invoice evidence?", "Unmatched chases") +
-    (example ? "" : prompt("Trace invoice INV00394331", "Trace an invoice")) +
+    (trace ? prompt("Trace invoice " + trace.ref, "Trace an invoice") : "") +
     prompt("Show the largest invoices", "Largest invoices") +
     prompt("How accurate are the classifications?", "Check accuracy") +
     "</div></section>"
@@ -958,6 +962,12 @@ try {
   if (!db.messages?.length)
     throw new Error("The evidence index contains no messages");
   index = createIndex(db);
+  fetch("./ledgerdesk-source.zip", { method: "HEAD" })
+    .then((r) => {
+      if (r.ok && !r.headers.get("content-type")?.includes("text/html"))
+        $("#source-download").hidden = false;
+    })
+    .catch(() => {});
   $("#rail-date").textContent =
     short(db.messages[0].date) +
     " – " +

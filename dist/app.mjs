@@ -879,7 +879,7 @@ function qualityView() {
     fmt(index.db.model.seeds) +
     " signal-labelled examples trained a TF-IDF logistic regression fallback. " +
     fmt(index.db.model.inferred) +
-    ' ambiguous messages went through the fallback. Low-confidence decisions enter the review queue.</p><p class="spaced">PDF, spreadsheet, and OCR extraction run locally. Chat queries incur no model API fees. Compute and hosting costs depend on your deployment.</p></div></section></div>' +
+    ' ambiguous messages went through the fallback. Low-confidence decisions enter the review queue.</p><p class="spaced">PDF, spreadsheet, and OCR extraction run locally. Document ingestion makes no model API calls. AI answers use Replit-managed model inference and incur usage costs. Compute and hosting costs depend on your deployment.</p></div></section></div>' +
     (q.errors.length
       ? '<section class="card spaced">' +
         head(

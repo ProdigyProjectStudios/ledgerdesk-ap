@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420" role="img" aria-labelledby="title desc">
+<title id="title">Ledgerdesk AP: from payment chase to source evidence</title>
+<desc id="desc">Offline message and document intake feeds classification, extraction and reconciliation. The browser presents source-linked answers, exceptions and quality measurements.</desc>
+<rect width="1200" height="420" rx="20" fill="#f3f0e8"/>
+<path d="M0 78H1200" stroke="#d9d5c9"/>
+<text x="38" y="49" fill="#28352d" font-family="Georgia,serif" font-size="30">Ledgerdesk <tspan font-family="Arial,sans-serif" font-size="13">/ ACCOUNTS PAYABLE INTELLIGENCE</tspan></text>
+<text x="38" y="132" fill="#28352d" font-family="Georgia,serif" font-size="36">Every answer has an evidence trail.</text>
+<text x="38" y="165" fill="#657065" font-family="Arial,sans-serif" font-size="16">A fixed inbox snapshot. Local models. Read-only investigation.</text>
+<g font-family="Arial,sans-serif">
+<rect x="38" y="210" width="320" height="125" rx="12" fill="#fffdf8" stroke="#d9d5c9"/>
+<text x="60" y="241" fill="#75816e" font-size="12">01 / INGEST</text>
+<text x="60" y="273" fill="#28352d" font-size="21">Messages and documents</text>
+<text x="60" y="305" fill="#657065" font-size="14">SQL parsing · file readers · bounded OCR</text>
+<path d="M370 271H412m-8-7 8 7-8 7" fill="none" stroke="#75816e" stroke-width="2"/>
+<rect x="428" y="210" width="320" height="125" rx="12" fill="#e5eadf" stroke="#c9d2c1"/>
+<text x="450" y="241" fill="#617452" font-size="12">02 / RECONCILE</text>
+<text x="450" y="273" fill="#28352d" font-size="21">References and source cues</text>
+<text x="450" y="305" fill="#657065" font-size="14">Classify · extract · match · retrieve</text>
+<path d="M760 271H802m-8-7 8 7-8 7" fill="none" stroke="#75816e" stroke-width="2"/>
+<rect x="818" y="210" width="344" height="125" rx="12" fill="#283d32"/>
+<text x="840" y="241" fill="#bdd0ab" font-size="12">03 / INVESTIGATE</text>
+<text x="840" y="273" fill="#fffdf8" font-size="21">Inspect the answer and its limits</text>
+<text x="840" y="305" fill="#d5dfcf" font-size="14">Source records · exceptions · quality report</text>
+<text x="38" y="384" fill="#657065" font-size="13">No model API calls per question. No live ledger or payment actions.</text>
+</g></svg>

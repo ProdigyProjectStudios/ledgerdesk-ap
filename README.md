@@ -1,18 +1,41 @@
-# Ledgerdesk
+# Ledgerdesk AP
+
+**From a payment chase to the evidence behind it.**
+
+[Review workspace](https://ledgerdesk-ap-review.claritysystemsstudio.chatgpt.site) · [Reviewer guide](docs/reviewer-guide.md) · [Architecture](docs/architecture.md) · [Evaluation](evaluation/README.md) · [Five-minute walkthrough](WALKTHROUGH.md)
+
+![Ledgerdesk evidence flow](docs/evidence-flow.svg)
+
+> Private HQ assessment by **Aaron Archer · Digital Prodigy**. The repository includes a fictional sample; the full financial snapshot is available only in the access-controlled review workspace. No API keys or raw assessment files are required to try the sample.
 
 An evidence-backed accounts payable investigation desk. Ask which vendors chased payment, trace a reference to the original invoice, or open the review queue to see exactly what the agent could not verify.
 
 Reviewers can open the [hosted assessment workspace](https://ledgerdesk-ap-review.claritysystemsstudio.chatgpt.site) using the email address on their invitation. The hosted sidebar includes a source download.
 
+## What to review
+
+| Capability | What a reviewer can inspect |
+| --- | --- |
+| Inbox investigation | Message types, vendor histories and separate reminder, escalation and final-notice stages. |
+| Invoice evidence | Reference, issuer, dates, currency and amount, with source cues and links back to the message. |
+| Reconciliation | Vendor-and-reference matching, dated evidence and explicit unlocated or conflicting references. |
+| Exceptions | Missing archive files, partial reads, damaged or protected documents and uncertain classifications. |
+| Conversational queries | Read-only query routing, follow-up context and lexical/latent-semantic retrieval with source results. |
+| Quality | Sample sizes, metric definitions, reference labels and recorded disagreements; no claim of corpus-wide accuracy. |
+
 ## Run in one minute
 
-Python 3.11+ and a modern browser are sufficient for the bundled fictional example. No API keys are required.
+Python 3.11+ and a modern browser are sufficient for the bundled fictional example. No API keys are required. Clone this private repository using an authorized GitHub account, then run:
 
 ```sh
+git clone https://github.com/ProdigyProjectStudios/ledgerdesk-ap.git
+cd ledgerdesk-ap
 python -m http.server 8000 --bind 127.0.0.1 --directory dist
 ```
 
 Open http://localhost:8000. In sample mode, try **Trace invoice INV-1042** and then **What was its due date?** The private hosted version uses the complete assessment snapshot. Repository checkouts start with the six-message fictional example.
+
+The sample validates the interface and representative query paths. It does not reproduce the full assessment counts, fitted semantic model or holdout scores. See [review access and sample expectations](docs/reviewer-guide.md).
 
 ## Build the real index
 
@@ -50,6 +73,9 @@ The ingestion and query paths use **zero model API calls**. Costs come from one-
 
 ## Verify
 
+Run from the repository root after installing `requirements.txt`. GitHub Actions runs the same source tests against the fictional sample and generated document fixtures; it does not receive the private financial corpus.
+
+
 ```sh
 node --test tests/agent.test.mjs
 python -m unittest discover -s tests -p 'test_*.py'
@@ -57,3 +83,25 @@ python evaluation/score_fields.py private/attachments.jsonl
 ```
 
 The corpus integration test runs when the real snapshot is present. Use Node 20 or newer. The tests cover source citations, matching and abstention, follow-ups, missing files, repeated data, damaged files, and a multi-invoice packet. The app is buildless and can be served by any static host with access control. Serve JavaScript modules with a JavaScript MIME type.
+
+
+## Repository map
+
+| Location | Responsibility |
+| --- | --- |
+| `dist/` | Authored, buildless browser application, query engine, styles and fictional sample. These are source files despite the directory name. |
+| `pipeline/` | Offline SQL/ZIP ingestion, document readers, field extraction, classification, reconciliation and retrieval fitting. |
+| `evaluation/` | Reference-label protocol, fingerprinted invoice labels and scoring script. |
+| `tests/` | Query/evidence checks and generated-PDF regression fixtures. |
+| `AGENT.md` | Operating rules and boundaries for AP investigation. |
+| `docs/` | Reviewer entry points, architecture and presentation assets. |
+
+## Design decisions and limits
+
+- **Local inference:** TF-IDF/logistic regression and latent-semantic retrieval keep per-query model API cost at zero. This is a constrained investigation agent, with no generative LLM or external tool execution.
+- **Inspectable evidence:** structured records drive counts, fields and matches. Retrieval results are evidence candidates, not proof that a financial claim is true.
+- **Fixed snapshot:** new mail requires rebuilding the index. No live mailbox, accounting ledger, payment action or production finance integration is connected.
+- **Human review:** aliases, novel layouts, weak labels and ambiguous correspondence can fail. Scores are scoped to the documented samples; invoice linking has no independent accuracy estimate.
+- **Private assessment:** the derived corpus still contains financial information. Keep the repo private and protect hosted data at the hosting layer. Details: [data handling](docs/architecture.md#data-handling).
+
+Built by **Aaron Archer** · [Digital Prodigy](https://digitalprodigy.dev)

@@ -5,8 +5,10 @@
 | Entry point | Dataset | Requirements |
 | --- | --- | --- |
 | [Hosted assessment](https://ledgerdesk-ap-review.claritysystemsstudio.chatgpt.site) | Complete assessment snapshot | Use the email address invited to the workspace. |
-| Local repository | Six-message fictional sample | Authorized GitHub access, Python 3.11+, modern browser. |
+| Local repository | Six-message fictional sample | Authorized GitHub access, Node 20+ or Python 3.11+, modern browser. |
 | Locally rebuilt index | Complete supplied SQL and attachment ZIP | Private source files, Python dependencies, optional Tesseract OCR; see the root README. |
+
+The repository has two local serving modes. `node server/index.mjs` serves the evidence views **and** the conversational AI layer. A static host (`python -m http.server --directory dist`) serves the evidence views only; the Ask panel then reports the model as unavailable and produces no answer rather than an ungrounded one.
 
 The repository and hosted workspace have separate access controls. A GitHub invitation does not grant hosted access, and a hosted invitation does not grant GitHub access. Reviewers requested by HQ: `kgimma` and `Stefan2142`.
 

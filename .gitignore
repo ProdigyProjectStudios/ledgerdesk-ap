@@ -8,3 +8,4 @@ dist/corpus.json
 *.sql
 *.zip
 node_modules/
+.replit-artifact/

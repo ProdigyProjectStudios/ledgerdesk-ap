@@ -18,7 +18,9 @@ Ask **Open fil_4y4ncmhg**. The spreadsheet is present but password-protected. Co
 
 ## 4. Explain the model and the evaluation
 
-The pipeline uses local OCR, document layouts, message signals, a small fitted classifier and latent-semantic retrieval. A count, match or invoice amount comes from the evidence index. This lets a reviewer challenge an answer and inspect its source. It also keeps model API cost at zero.
+The pipeline uses local OCR, document layouts, message signals, a small fitted classifier and latent-semantic retrieval. A count, match or invoice amount comes from the evidence index. This lets a reviewer challenge an answer and inspect its source.
+
+Ask a conversational question and watch what happens: the model chooses read-only evidence tools, and the records it used appear beneath the answer with the same table and source drawer the rest of the workspace uses. The model writes the prose; it cannot read the inbox and it supplies no count or amount of its own. When the tools do not establish something, the answer says so rather than filling the gap. The bounded loop of four model rounds and 1,400 completion tokens is the only inference spend in the project; ingestion stays local.
 
 Open **Quality report**. Show an actual disagreement. Explain that 53/60 is message-label agreement with an independently assistant-reviewed sample; the invoice-field holdout uses different records and a different metric. Parsing, classification and reconciliation can fail independently. Human adjudication and sampled invoice-link precision would be the next measurements before deploying to finance operations.
 

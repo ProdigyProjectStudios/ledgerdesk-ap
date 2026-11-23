@@ -23,8 +23,11 @@ jobs:
           node --check dist/agent.mjs
           node --check dist/app.mjs
           node --check dist/motion.mjs
+          node --check server/index.mjs
+          node --check server/chat.mjs
+          node --check server/evidence.mjs
       - name: Verify sample query and evidence behavior
-        run: node --test tests/agent.test.mjs
+        run: node --test tests/agent.test.mjs tests/tools.test.mjs
       - name: Verify document reader regressions
         run: python -m unittest discover -s tests -p 'test_*.py'
       - name: Verify ingestion command entry points

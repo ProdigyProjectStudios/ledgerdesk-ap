@@ -1166,3 +1166,79 @@ dialog::backdrop {
     font-size: 0.9rem;
   }
 }
+
+/*
+ * Ledgerdesk AI conversation layer.
+ * Model prose and deterministic tool output are presented as two distinct things:
+ * the prose is interpretation, the tool cards are evidence.
+ */
+.ai-availability {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 12px 2px 2px;
+  border-top: 1px solid var(--line);
+  margin-top: 16px;
+}
+.ai-availability .mini {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+.ai-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+.ai-meta .mini {
+  min-width: 0;
+}
+.ai-prose {
+  margin: 12px 0 0;
+  line-height: 1.62;
+  color: var(--ink);
+}
+.ai-prose:first-of-type {
+  margin-top: 14px;
+}
+.ai-progress {
+  color: var(--muted);
+}
+.ai-error {
+  margin-top: 12px;
+  padding: 11px 13px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--red);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--red);
+}
+.ai-sources {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.ai-sources > b {
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.ai-sources .chip {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  max-width: 100%;
+  text-align: left;
+}
+.ai-sources .chip .mini {
+  color: var(--muted);
+  font-size: 0.72rem;
+}

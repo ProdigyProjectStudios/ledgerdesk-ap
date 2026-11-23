@@ -1,0 +1,13 @@
+{
+  "name": "@workspace/ledgerdesk-ap",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Ledgerdesk AP — evidence-backed accounts payable investigation desk: browser application, read-only evidence tools, and the server-side AI conversation layer.",
+  "scripts": {
+    "dev": "node server/index.mjs",
+    "start": "node server/index.mjs",
+    "test": "node --test tests/agent.test.mjs tests/tools.test.mjs",
+    "check": "node --check dist/agent.mjs && node --check dist/app.mjs && node --check dist/motion.mjs && node --check server/index.mjs && node --check server/chat.mjs && node --check server/evidence.mjs"
+  }
+}

@@ -5,7 +5,6 @@ import {
 } from "./motion.mjs";
 import {
   createIndex,
-  answer,
   quality,
   vendorRows,
   matchState,
@@ -121,7 +120,14 @@ let index,
   filter = "",
   category = "",
   drawerTrail = [],
-  example = false;
+  example = false,
+  busy = false,
+  ai = { status: "unknown", info: null, error: "" };
+// The AI conversation layer is server-side. These paths are resolved against the
+// document base so the app works under any deployment prefix.
+const API_CHAT = new URL("ledgerdesk-api/chat", document.baseURI).href;
+const API_HEALTH = new URL("ledgerdesk-api/health", document.baseURI).href;
+const API_PROBE = new URL("ledgerdesk-api/probe", document.baseURI).href;
 const limit = 22;
 function pageHead(title, sub) {
   return (
@@ -274,76 +280,217 @@ function composer() {
     <h2 id="ask-heading">Ask the <em>inbox.</em></h2>
     <form class="composer" id="ask-form">${icon("spark")}<input id="question" aria-label="Ask a question about the inbox" maxlength="500" placeholder="Ask about a vendor, invoice or payment…" required autocomplete="off"><button class="primary" type="submit">Ask</button></form>
     <div class="prompts">${prompt("Which vendors sent final notices?", "Final notices")}${prompt("Which chases are missing invoice evidence?", "Unmatched chases")}${trace ? prompt("Trace invoice " + trace.ref, "Trace an invoice") : prompt("Show the largest invoices", "Largest invoices")}</div>
-  </div></section>`;
+  </div>${aiAvailability()}</section>`;
+}
+// Availability of the server-side AI layer. It is reported, never assumed.
+function aiAvailability() {
+  const info = ai.info;
+  const tone =
+    ai.status === "available" ? "good" : ai.status === "unknown" ? "" : "warn";
+  const label = {
+    unknown: "Checking the managed model…",
+    available: "AI answers · " + (info?.model?.model || "managed model"),
+    unavailable:
+      "AI answers unavailable · no managed credential on this server",
+    error: "AI answers unavailable · " + (ai.error || "model check failed"),
+  }[ai.status];
+  const parts = [];
+  if (info) parts.push(info.model.managedBy + " · credentials stay server-side");
+  if (info)
+    parts.push(
+      "dataset: " +
+        info.dataset.mode +
+        " · " +
+        fmt(info.dataset.messages) +
+        " messages · " +
+        fmt(info.dataset.attachmentReferences) +
+        " attachment references",
+    );
+  if (ai.probeText) parts.push("test call replied: " + ai.probeText);
+  return (
+    '<div class="ai-availability"><span class="tag ' +
+    tone +
+    '">' +
+    e(label) +
+    "</span>" +
+    (parts.length ? '<span class="mini">' + e(parts.join(" · ")) + "</span>" : "") +
+    (ai.status === "unknown"
+      ? ""
+      : btn(ai.probeBusy ? "Testing…" : "Test model", "probe", "1", "link-btn")) +
+    "</div>"
+  );
+}
+// Deterministic tool output is rendered with the existing table renderers, so a
+// tool source chip and a table row both open the same evidence drawer.
+function toolTable(p) {
+  const slice = p.rows.slice(0, 10);
+  if (!slice.length) return "";
+  if (p.kind === "references") return referenceTable(slice);
+  if (p.kind === "vendors") return vendorTable(slice);
+  if (p.kind === "documents") return documents(slice);
+  if (p.kind === "invoices") return invoiceTable(slice);
+  if (slice.every((m) => m.type === "Payment reminder")) return chaseTable(slice);
+  return messageTable(slice);
+}
+function caseTrail(rows) {
+  if (!rows?.length) return "";
+  return (
+    '<div class="case-trail">' +
+    rows
+      .map(
+        (m) =>
+          '<button data-source="' +
+          e(m.id) +
+          '"><span class="mini">' +
+          e(short(m.date)) +
+          "</span>" +
+          tag(m.stage) +
+          "<strong>" +
+          e(m.subject) +
+          '</strong><span class="trail-quote">' +
+          e(m.quote) +
+          '</span><span class="code">' +
+          e(m.id) +
+          "</span></button>",
+      )
+      .join("") +
+    "</div>"
+  );
+}
+function prose(text) {
+  return String(text || "")
+    .split(/\n{2,}/)
+    .filter((p) => p.trim())
+    .map(
+      (para) =>
+        '<p class="ai-prose">' + e(para).replace(/\n/g, "<br>") + "</p>",
+    )
+    .join("");
+}
+function sourceChips(sources) {
+  if (!sources?.length) return "";
+  return (
+    '<div class="ai-sources"><b>Sources</b>' +
+    sources
+      .map(
+        (s) =>
+          '<button class="chip" data-source="' +
+          e(s.id) +
+          '">' +
+          e(s.label || s.id) +
+          (s.detail ? '<span class="mini">' + e(s.detail) + "</span>" : "") +
+          "</button>",
+      )
+      .join("") +
+    "</div>"
+  );
+}
+function deterministicCard(p) {
+  const unit =
+    p.kind === "vendors"
+      ? "vendors"
+      : p.kind === "documents"
+        ? "attachment references"
+        : p.kind === "invoices"
+          ? "invoice records"
+          : p.kind === "references"
+            ? "references"
+            : "messages";
+  return (
+    '<section class="card spaced"><div class="section-head"><div><h2>' +
+    e(p.title) +
+    "</h2><p>" +
+    e(fmt(p.total) + " " + unit + " · deterministic evidence tool output") +
+    "</p></div>" +
+    btn(
+      "Open in evidence index",
+      "go",
+      p.kind === "documents"
+        ? "attachments"
+        : p.kind === "vendors"
+          ? "vendors"
+          : "evidence",
+      "link-btn",
+    ) +
+    '</div><div class="pad"><p>' +
+    e(p.body) +
+    "</p>" +
+    (p.kind === "quality"
+      ? btn("Open quality report", "go", "quality", "secondary spaced")
+      : "") +
+    "</div>" +
+    caseTrail(p.trail) +
+    toolTable(p) +
+    (p.rows.length > 10
+      ? '<div class="foot">Showing 10 of ' +
+        fmt(p.total) +
+        " results. " +
+        btn("Explore results", "expand", "1") +
+        "</div>"
+      : "") +
+    "</section>"
+  );
 }
 function renderAnswer() {
+  if (busy)
+    return (
+      '<section class="card answer" aria-live="polite" aria-busy="true"><div class="answer-body"><div class="line-between"><div class="asked">You asked · ' +
+      e(current?.query || "") +
+      '</div></div><h2>Answering…</h2><p class="ai-progress">The model is choosing read-only evidence tools, then it writes the answer. Counts, amounts, dates and invoice matches come from the evidence index, not from the model.</p></div></section>'
+    );
   if (!current) return "";
-  const a = current.result,
-    slice = a.rows.slice(0, 10);
-  let table =
-    a.kind === "references"
-      ? referenceTable(slice)
-      : a.kind === "vendors"
-        ? vendorTable(slice)
-        : a.kind === "documents"
-          ? documents(slice)
-          : a.kind === "invoices"
-            ? invoiceTable(slice)
-            : a.rows.length &&
-                a.rows.every((m) => m.type === "Payment reminder")
-              ? chaseTable(slice)
-              : slice.length
-                ? messageTable(slice)
-                : "";
-  let timeline = "";
-  if (a.trail?.length) {
-    timeline =
-      '<div class="case-trail">' +
-      a.trail
-        .map(
-          (m) =>
-            '<button data-source="' +
-            e(m.id) +
-            '"><span class="mini">' +
-            e(short(m.date)) +
-            "</span>" +
-            tag(m.stage) +
-            "<strong>" +
-            e(m.subject) +
-            '</strong><span class="trail-quote">' +
-            e(m.quote) +
-            '</span><span class="code">' +
-            e(m.id) +
-            "</span></button>",
-        )
-        .join("") +
-      "</div>";
+  if (current.error) {
+    const err = current.error;
+    return (
+      '<section class="card answer" aria-live="assertive"><div class="answer-body"><div class="line-between"><div class="asked">You asked · ' +
+      e(current.query) +
+      "</div>" +
+      '<button class="close" data-clear="1" aria-label="Clear conversation">' +
+      icon("close") +
+      "</button></div><h2>No AI answer was produced</h2><p class=\"ai-error\">" +
+      e(err.message) +
+      "</p><p>" +
+      (err.code === "model_unavailable"
+        ? "The managed model credential is not available to this server. The deterministic query tools still work in the Evidence index, but they are not shown as an AI answer."
+        : "Nothing was substituted for the model answer.") +
+      '</p><div class="ai-meta"><span class="code">' +
+      e(err.code || "error") +
+      "</span>" +
+      btn("Retry", "ask", current.query, "secondary") +
+      "</div></div></section>"
+    );
   }
+  const r = current.response;
+  const called = (r.toolTrace || []).map((t) => e(t.tool)).join(" · ");
   return (
     '<section class="card answer" aria-live="polite"><div class="answer-body"><div class="line-between"><div class="asked">You asked · ' +
     e(current.query) +
     "</div>" +
     '<button class="close" data-clear="1" aria-label="Clear conversation">' +
     icon("close") +
-    "</button>" +
-    "</div><h2>" +
-    e(a.title) +
-    "</h2><p>" +
-    e(a.body) +
-    "</p>" +
-    timeline +
-    (a.kind === "quality"
-      ? btn("Open quality report", "go", "quality", "secondary spaced")
+    "</button></div>" +
+    '<div class="ai-meta"><span class="tag good">Model answer · ' +
+    e(r.model) +
+    '</span><span class="mini">' +
+    e(r.managedBy) +
+    " · interpretation, grounded in the tools below</span></div>" +
+    prose(r.text) +
+    sourceChips(r.sources) +
+    (called
+      ? '<div class="ai-meta"><span class="mini">Evidence tools called · ' +
+        called +
+        "</span></div>"
       : "") +
-    "</div>" +
-    table +
-    (a.rows.length > 10
-      ? '<div class="foot">Showing 10 of ' +
-        fmt(a.total) +
-        " results. " +
-        btn("Explore results", "expand", "1") +
-        "</div>"
-      : "") +
+    '<div class="ai-meta"><span class="mini">' +
+    fmt(r.usage?.totalTokens ?? 0) +
+    " tokens · " +
+    fmt(r.usage?.modelRounds ?? 0) +
+    " model rounds · " +
+    fmt(r.usage?.elapsedMs ?? 0) +
+    " ms · dataset: " +
+    e(r.dataset.mode) +
+    "</span></div></div></section>" +
+    (r.deterministic || []).map(deterministicCard).join("") +
     (history.length > 1
       ? '<div class="foot history">' +
         history
@@ -353,8 +500,7 @@ function renderAnswer() {
           )
           .join("") +
         "</div>"
-      : "") +
-    "</section>"
+      : "")
   );
 }
 function desk() {
@@ -756,8 +902,8 @@ function render(motion = "still") {
   });
   followNavigation(navigation);
   main.innerHTML =
-    (example
-      ? '<div class="muted-box" style="margin-bottom:15px">Sample workspace · fictional records. Import the assessment snapshot for full coverage.</div>'
+    (example || ai.info?.dataset?.mode === "sample"
+      ? '<div class="muted-box" style="margin-bottom:15px">Sample workspace · fictional records. The full assessment snapshot is not present, so every count below is a sample count. Import the snapshot for full coverage.</div>'
       : "") +
     (view === "desk"
       ? desk()
@@ -930,20 +1076,110 @@ function navigate(v, selectedCategory = "") {
   render("scene");
   window.scrollTo(0, 0);
 }
-function ask(q) {
-  if (!q.trim()) return;
-  const result = answer(index, q, context);
-  context = result.context || {};
-  current = { query: q, result };
-  history.push(current);
-  if (history.length > 18) history.shift();
-  view = "desk";
-  render("answer");
+async function checkModel(rerender = true) {
+  try {
+    const res = await fetch(API_HEALTH, {
+      headers: { accept: "application/json" },
+    });
+    const info = await res.json();
+    ai = {
+      ...ai,
+      status: info?.model?.configured ? "available" : "unavailable",
+      info,
+      error: "",
+    };
+  } catch (err) {
+    ai = { ...ai, status: "error", error: err?.message || "health check failed" };
+  }
+  if (index && rerender) render("still");
+}
+async function probeModel() {
+  ai = { ...ai, probeBusy: true };
+  if (index) render("still");
+  try {
+    const res = await fetch(API_PROBE, { headers: { accept: "application/json" } });
+    const data = await res.json().catch(() => null);
+    const ok = res.ok && data?.ok === true;
+    ai = {
+      ...ai,
+      probeBusy: false,
+      status: ok ? "available" : "unavailable",
+      error: ok ? "" : data?.error?.message || "HTTP " + res.status,
+      probeText: ok
+        ? data.reply
+        : data?.error?.message || "HTTP " + res.status,
+    };
+  } catch (err) {
+    ai = {
+      ...ai,
+      probeBusy: false,
+      status: "error",
+      error: err?.message || "model test failed",
+      probeText: err?.message || "model test failed",
+    };
+  }
+  if (index) render("still");
+}
+function scrollToAnswer() {
   $(".answer")?.scrollIntoView({
     behavior: prefersReducedMotion() ? "instant" : "smooth",
     block: "nearest",
   });
-  if (result.open) showSource(result.open);
+}
+// Every conversational question goes to the server-side model. There is no
+// client-side rule-based fallback: if inference fails the interface says so.
+async function ask(q) {
+  const question = String(q || "").trim();
+  if (!question || busy) return;
+  const prior = history
+    .slice(-3)
+    .flatMap((h) => [
+      { role: "user", content: h.query },
+      {
+        role: "assistant",
+        content: String(h.response?.text || "").slice(0, 800),
+      },
+    ])
+    .filter((m) => m.content);
+  current = { query: question };
+  busy = true;
+  view = "desk";
+  render("answer");
+  scrollToAnswer();
+  try {
+    const res = await fetch(API_CHAT, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ question, history: prior, context }),
+    });
+    const data = await res.json().catch(() => null);
+    busy = false;
+    if (!res.ok || !data || data.ok !== true || typeof data.text !== "string") {
+      const error = data?.error || {
+        code: res.status === 404 ? "endpoint_missing" : "request_failed",
+        message: "The server returned HTTP " + res.status + " without an AI answer.",
+      };
+      if (error.code === "model_unavailable") ai = { ...ai, status: "unavailable" };
+      current = { query: question, error };
+    } else {
+      current = { query: question, response: data };
+      context = data.context || {};
+      history.push(current);
+      if (history.length > 18) history.shift();
+    }
+  } catch (err) {
+    busy = false;
+    current = {
+      query: question,
+      error: {
+        code: "network_error",
+        message:
+          "The AI endpoint could not be reached: " + (err?.message || String(err)),
+      },
+    };
+  }
+  render("answer");
+  scrollToAnswer();
 }
 document.addEventListener("submit", (ev) => {
   if (ev.target.id === "ask-form") {
@@ -980,33 +1216,33 @@ document.addEventListener("click", (ev) => {
     history = [];
     render();
   } else if (a.previous !== undefined) {
-    current = history[Number(a.previous)];
-    context = current.result.context;
-    render("answer");
-  } else if (a.page) {
+    const prior = history[Number(a.previous)];
+    if (prior) {
+      current = prior;
+      context = prior.response?.context || {};
+      render("answer");
+    }
+  } else if (a.probe) probeModel();
+  else if (a.page) {
     page += Number(a.page);
     render("results");
   } else if (a.expand) {
-    const { rows, kind } = current.result;
+    const p = (current?.response?.deterministic || [])[0];
+    if (!p) return;
+    const rows = p.rows;
     $("#drawer-content").innerHTML =
       '<div class="drawer-head"><h2 id="drawer-title">' +
-      e(current.result.title) +
+      e(p.title) +
       "</h2>" +
       '<button class="close" data-dismiss="1" aria-label="Close source panel">' +
       icon("close") +
       "</button>" +
-      '</div><div class="pad"><p class="mini">Top ' +
-      rows.length +
-      " returned results</p></div>" +
-      (kind === "references"
-        ? referenceTable(rows)
-        : kind === "vendors"
-          ? vendorTable(rows)
-          : kind === "documents"
-            ? documents(rows)
-            : kind === "invoices"
-              ? invoiceTable(rows)
-              : messageTable(rows));
+      '</div><div class="pad"><p class="mini">All ' +
+      fmt(p.total) +
+      " returned results from " +
+      e(p.tool) +
+      "</p></div>" +
+      toolTable({ ...p, rows });
     drawerTrail = [];
     drawer.showModal();
   }
@@ -1069,6 +1305,7 @@ try {
     short(db.messages.at(-1).date) +
     " " +
     db.messages.at(-1).date.slice(0, 4);
+  await checkModel(false);
   render("scene");
 } catch (err) {
   main.innerHTML =

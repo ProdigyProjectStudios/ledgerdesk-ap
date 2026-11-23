@@ -92,7 +92,7 @@ python -m unittest discover -s tests -p 'test_*.py'
 python evaluation/score_fields.py private/attachments.jsonl
 ```
 
-The corpus integration test runs when the real snapshot is present. Use Node 20 or newer. The tests cover source citations, matching and abstention, follow-ups, missing files, repeated data, damaged files, a multi-invoice packet, and the evidence-tool layer that feeds the model. The tools suite runs without a model credential: it exercises the deterministic half of every answer, so CI covers what the model is allowed to cite. A live model call is verifiable on demand at `/ledgerdesk-api/probe`. `server/index.mjs` serves `dist/` and the AI endpoints, so a checkout runs as one process with no build step.
+The corpus integration test runs when the real snapshot is present. Use Node 20 or newer. The tests cover source citations, matching and abstention, follow-ups, missing files, repeated data, damaged files, a multi-invoice packet, and the evidence-tool layer that feeds the model. The tools suite runs without a model credential: it exercises the deterministic half of every answer, so CI covers what the model is allowed to cite. A live model call is verifiable on demand at `/api/ledgerdesk/probe`. `server/index.mjs` serves `dist/` and the AI endpoints, so a checkout runs as one process with no build step.
 
 
 ## Repository map

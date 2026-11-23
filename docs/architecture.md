@@ -27,7 +27,7 @@ flowchart TD
 | Reconciliation | `pipeline/build.py` joins vendor identity and normalized references and preserves evidence timing. | Located/unlocated/conflicting references and document links. |
 | Semantic fitting | `pipeline/semantic.py` fits TF-IDF and up to 48 SVD dimensions on the inbox. | Compact quantized vectors for local retrieval. |
 | Workspace | `dist/app.mjs`, `dist/agent.mjs` and `dist/motion.mjs`. | Read-only queries, results, source drawers and quality views. |
-| Server | `server/index.mjs` | Static hosting for `dist/`, the health and conversation endpoints, and an optional access-token gate over both. |
+| Server | `server/index.mjs` | Static hosting for `dist/`, the health, dataset and conversation endpoints, and an optional access-token gate over every data endpoint. The evidence index is streamed from GET /api/ledgerdesk/dataset at runtime rather than hosted as a file. |
 | Evidence tools | `server/evidence.mjs` | Ten bounded read-only tools, each a canonical question to `answer()`, with a capped digest and openable source ids. |
 | Conversation | `server/chat.mjs` | The model loop: capped rounds, calls, rows and completion tokens; returns prose plus the tool records that ground it. |
 

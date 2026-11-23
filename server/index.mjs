@@ -3,9 +3,9 @@
 // outbound network action beyond the managed model endpoint.
 import { createServer } from "node:http";
 import { createReadStream } from "node:fs";
-import { stat } from "node:fs/promises";
+import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
-import { openEvidence, DIST_DIR } from "./dataset.mjs";
+import { openEvidence } from "./dataset.mjs";
 import {
   converse,
   deterministicFrom,
@@ -17,12 +17,14 @@ import {
 } from "./chat.mjs";
 import { toolNames } from "./evidence.mjs";
 
+const DIST_DIR = path.resolve(import.meta.dirname, "..", "dist");
+
 const PORT = Number(process.env.PORT);
 if (!Number.isInteger(PORT) || PORT <= 0)
   throw new Error("PORT environment variable is required but was not provided.");
 
 const BASE = (process.env.BASE_PATH || "/").replace(/\/+$/, "");
-const API_BASE = `${BASE}/ledgerdesk-api`;
+const API_BASE = `${BASE}/api/ledgerdesk`;
 const ACCESS_TOKEN = process.env.LEDGERDESK_ACCESS_TOKEN || "";
 const COOKIE = "ledgerdesk_access";
 
@@ -151,6 +153,24 @@ const server = createServer(async (req, res) => {
 
   if (req.method === "GET" && url.pathname === `${API_BASE}/health`)
     return send(res, 200, publicHealth());
+
+  if (req.method === "GET" && url.pathname === API_BASE + "/dataset") {
+    if (!authorised(req, url))
+      return send(res, 401, { ok: false, error: { code: "unauthorised", message: "Access token required." } });
+    // The full snapshot is deliberately not a static file: it travels over this
+    // endpoint, behind the access token, and the gzip is streamed unchanged.
+    if (evidence.source.endsWith(".gz")) {
+      res.writeHead(200, {
+        "content-type": "application/json",
+        "content-encoding": "gzip",
+        "cache-control": "no-store",
+      });
+      return createReadStream(evidence.source).pipe(res);
+    }
+    return send(res, 200, await readFile(evidence.source, "utf8"), {
+      "content-type": "application/json; charset=utf-8",
+    });
+  }
 
   if (req.method === "GET" && url.pathname === `${API_BASE}/probe`) {
     if (!authorised(req, url)) return send(res, 401, { ok: false, error: { code: "unauthorised", message: "Access token required." } });

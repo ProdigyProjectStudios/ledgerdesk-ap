@@ -123,11 +123,23 @@ let index,
   example = false,
   busy = false,
   ai = { status: "unknown", info: null, error: "" };
-// The AI conversation layer is server-side. These paths are resolved against the
-// document base so the app works under any deployment prefix.
-const API_CHAT = new URL("ledgerdesk-api/chat", document.baseURI).href;
-const API_HEALTH = new URL("ledgerdesk-api/health", document.baseURI).href;
-const API_PROBE = new URL("ledgerdesk-api/probe", document.baseURI).href;
+// The AI conversation layer and the full evidence snapshot are server-side. These
+// paths are resolved against the document base so the app works under any
+// deployment prefix, and they carry the access token when one is supplied.
+const ACCESS_PARAMS = new URLSearchParams(location.search);
+const ACCESS_TOKEN =
+  ACCESS_PARAMS.get("token") || localStorage.getItem("ledgerdesk_token") || "";
+if (ACCESS_PARAMS.get("token"))
+  localStorage.setItem("ledgerdesk_token", ACCESS_PARAMS.get("token"));
+const API = (path) => {
+  const url = new URL(path, document.baseURI);
+  if (ACCESS_TOKEN) url.searchParams.set("token", ACCESS_TOKEN);
+  return url.href;
+};
+const API_CHAT = API("api/ledgerdesk/chat");
+const API_HEALTH = API("api/ledgerdesk/health");
+const API_PROBE = API("api/ledgerdesk/probe");
+const API_DATASET = API("api/ledgerdesk/dataset");
 const limit = 22;
 function pageHead(title, sub) {
   return (
@@ -363,7 +375,11 @@ function prose(text) {
     .filter((p) => p.trim())
     .map(
       (para) =>
-        '<p class="ai-prose">' + e(para).replace(/\n/g, "<br>") + "</p>",
+        '<p class="ai-prose">' +
+        e(para)
+          .replace(/\n/g, "<br>")
+          .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>") +
+        "</p>",
     )
     .join("");
 }
@@ -1273,23 +1289,38 @@ document.addEventListener("change", (ev) => {
 });
 try {
   let db;
-  const r = await fetch("./corpus.json.gz");
-  if (r.ok && !r.headers.get("content-type")?.includes("text/html")) {
-    const bytes = new Uint8Array(await r.arrayBuffer());
-    if (bytes[0] === 31 && bytes[1] === 139)
-      db = await new Response(
-        new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip")),
-      ).json();
-    else db = JSON.parse(new TextDecoder().decode(bytes));
-  } else if (
-    r.status === 404 ||
-    r.headers.get("content-type")?.includes("text/html")
-  ) {
-    const demo = await fetch("./sample.json");
-    if (!demo.ok) throw new Error("Snapshot unavailable");
-    db = await demo.json();
-    example = true;
-  } else throw new Error("Source index returned HTTP " + r.status);
+  // The full snapshot is served by the API and is access-controlled. The committed
+  // fictional sample is only a checkout fallback, never the served data.
+  const wanted = await fetch(API_DATASET, {
+    headers: { accept: "application/json" },
+  });
+  if (wanted.ok) {
+    db = await wanted.json();
+  } else if (wanted.status === 401) {
+    throw new Error(
+      "This snapshot is access-controlled. Open the link that includes your access token.",
+    );
+  } else {
+    const r = await fetch("./corpus.json.gz");
+    if (r.ok && !r.headers.get("content-type")?.includes("text/html")) {
+      const bytes = new Uint8Array(await r.arrayBuffer());
+      if (bytes[0] === 31 && bytes[1] === 139)
+        db = await new Response(
+          new Blob([bytes])
+            .stream()
+            .pipeThrough(new DecompressionStream("gzip")),
+        ).json();
+      else db = JSON.parse(new TextDecoder().decode(bytes));
+    } else if (
+      r.status === 404 ||
+      r.headers.get("content-type")?.includes("text/html")
+    ) {
+      const demo = await fetch("./sample.json");
+      if (!demo.ok) throw new Error("Snapshot unavailable");
+      db = await demo.json();
+      example = true;
+    } else throw new Error("Source index returned HTTP " + r.status);
+  }
   if (!db.messages?.length)
     throw new Error("The evidence index contains no messages");
   index = createIndex(db);

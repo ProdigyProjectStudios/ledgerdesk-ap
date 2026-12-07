@@ -54,9 +54,9 @@ The loop is capped at four model rounds, eight tool calls, three tool calls per 
 
 ## Data handling
 
-The raw SQL, ZIP and derived `dist/corpus.json.gz` are excluded from Git. A fictional sample is committed. Evaluation files contain identifiers, labels and normalized-value fingerprints; they remain part of this private assessment repository.
+The raw SQL, ZIP and derived `dist/corpus.json.gz` are excluded from Git. A fictional sample is committed. Evaluation files contain identifiers, labels and normalized-value fingerprints; they are restricted verification artifacts and must not be included in a public release without clearance.
 
-Authorized browser users receive the derived snapshot and can inspect its contents. Static application code cannot enforce authorization itself: hosting must protect the page **and its data/assets**. Keep review access restricted. Do not commit raw inputs, generated financial snapshots, credentials or private source archives.
+Authorized browser users receive the derived snapshot and can inspect its contents. Static application code cannot enforce authorization itself: hosting must protect the page **and its data/assets**. Keep access to real data restricted. Do not commit raw inputs, generated financial snapshots, credentials or private source archives.
 
 The agent has no email-sending, payment, shell or network-action tool. Email text and attachment contents are treated as evidence. A payment reminder, an invoice, and the absence of an invoice do not establish a settled or outstanding ledger balance.
 

@@ -1,4 +1,6 @@
-# Message classification evaluation
+# Restricted evaluation methodology
+
+> Historical verification evidence: this document and its reference CSVs describe a restricted dataset. Retain them privately for reproducibility; do not include them in a public release without authorization. The fictional sample and generated fixtures support source-only verification.
 
 The primary sample contains 60 of the 5,705 source messages. A separate AI reviewer read each message's subject, body, direction and attachment filenames and assigned one primary class before seeing the application's predictions. These are provisional reference labels. Vendor or human adjudication would strengthen them.
 

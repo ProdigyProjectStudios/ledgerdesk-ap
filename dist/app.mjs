@@ -919,7 +919,7 @@ function render(motion = "still") {
   followNavigation(navigation);
   main.innerHTML =
     (example || ai.info?.dataset?.mode === "sample"
-      ? '<div class="muted-box" style="margin-bottom:15px">Sample workspace · fictional records. The full assessment snapshot is not present, so every count below is a sample count. Import the snapshot for full coverage.</div>'
+      ? '<div class="muted-box" style="margin-bottom:15px">Sample workspace · fictional records. A full data snapshot is not present, so every count below is a sample count. Import the snapshot for full coverage.</div>'
       : "") +
     (view === "desk"
       ? desk()

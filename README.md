@@ -1,20 +1,18 @@
-# Ledgerdesk AP
+# LedgerDesk AP — Evidence-Grounded Financial Intelligence
 
-**From a payment chase to the evidence behind it.**
+**Trace financial correspondence to the evidence behind it.**
 
-[Review workspace](https://ledgerdesk-ap-review.claritysystemsstudio.chatgpt.site) · [Reviewer guide](docs/reviewer-guide.md) · [Architecture](docs/architecture.md) · [Evaluation](evaluation/README.md) · [Five-minute walkthrough](WALKTHROUGH.md)
+[Architecture](docs/architecture.md) · [Local demo guide](docs/reviewer-guide.md) · [Evaluation methodology](evaluation/README.md) · [Walkthrough](WALKTHROUGH.md)
 
-![Ledgerdesk evidence flow](docs/evidence-flow.svg)
+![LedgerDesk evidence flow](docs/evidence-flow.svg)
 
-> Private HQ assessment by **Aaron Archer · Digital Prodigy**. The repository includes a fictional sample; the full financial snapshot is available only in the access-controlled review workspace. No API keys or raw assessment files are required to try the sample.
+A standalone accounts-payable investigation project that links correspondence, invoices, document evidence and reconciliation exceptions. It uses local ingestion and a bounded read-only AI tool layer. This is an engineering demonstration, not a deployed accounting system or commissioned client product.
 
-An evidence-backed accounts payable investigation desk. Ask which vendors chased payment, trace a reference to the original invoice, or open the review queue to see exactly what the agent could not verify.
+The committed example is fictional. Real financial datasets must remain access-controlled and must not be published without authorization.
 
-Reviewers can open the [hosted assessment workspace](https://ledgerdesk-ap-review.claritysystemsstudio.chatgpt.site) using the email address on their invitation. The hosted sidebar includes a source download.
+## Implemented capabilities
 
-## What to review
-
-| Capability | What a reviewer can inspect |
+| Capability | What the operator can inspect |
 | --- | --- |
 | Inbox investigation | Message types, vendor histories and separate reminder, escalation and final-notice stages. |
 | Invoice evidence | Reference, issuer, dates, currency and amount, with source cues and links back to the message. |
@@ -25,7 +23,7 @@ Reviewers can open the [hosted assessment workspace](https://ledgerdesk-ap-revie
 
 ## Run in one minute
 
-Node 20+ and a modern browser are sufficient for the bundled fictional example. The repository has no npm dependencies. Clone this private repository using an authorized GitHub account, then run:
+Node 20+ and a modern browser are sufficient for the bundled fictional example. The repository has no npm dependencies. Clone the repository if you have access, then run:
 
 ```sh
 git clone https://github.com/ProdigyProjectStudios/ledgerdesk-ap.git
@@ -33,9 +31,9 @@ cd ledgerdesk-ap
 PORT=8000 node server/index.mjs
 ```
 
-Open http://localhost:8000. In sample mode, try **Trace invoice INV-1042** and then **What was its due date?** The private hosted version uses the complete assessment snapshot. Repository checkouts start with the six-message fictional example.
+Open http://localhost:8000. In sample mode, try **Trace invoice INV-1042** and then **What was its due date?** Repository checkouts start with the six-message fictional example.
 
-The sample validates the interface and representative query paths. It does not reproduce the full assessment counts, fitted semantic model or holdout scores. See [review access and sample expectations](docs/reviewer-guide.md).
+The sample validates the interface and representative query paths. It does not reproduce a separately fitted full-corpus model or private holdout measurements. See [local sample expectations](docs/reviewer-guide.md).
 
 ### Serving the evidence views without the AI layer
 
@@ -49,7 +47,7 @@ In that mode the Ask panel reports the model as unavailable and produces no answ
 
 ## Build the real index
 
-Place the provided SQL dump and ZIP outside this repository. Allow several GB of working disk space. The full OCR pass uses the local Tesseract executable and its English language data. Three CPU workers are the default. Without Tesseract, affected pages receive an explicit extraction warning.
+Place an authorized SQL dump and attachment ZIP outside this repository. Allow several GB of working disk space. The full OCR pass uses the local Tesseract executable and its English language data. Three CPU workers are the default. Without Tesseract, affected pages receive an explicit extraction warning.
 
 ```sh
 python -m venv .venv
@@ -57,7 +55,7 @@ python -m venv .venv
 pip install -r requirements.txt
 mkdir -p private
 python pipeline/attachments.py /path/to/attachments.zip private/attachments.jsonl --ocr
-python pipeline/build.py /path/to/ap_inbox_candidate.sql --cache private/attachments.jsonl
+python pipeline/build.py /path/to/ap_inbox.sql --cache private/attachments.jsonl
 python -m http.server 8000 --bind 127.0.0.1 --directory dist
 ```
 
@@ -71,13 +69,11 @@ The builder streams the Front PostgreSQL COPY records as data. It does not execu
 4. **Answer.** The server-side AI layer chooses among bounded, read-only evidence tools for counts, timelines, invoice references, document values, coverage and exceptions. Each tool delegates to the deterministic query engine, and the browser renders the returned records, totals and source links verbatim. Out-of-pattern questions retrieve passages with weighted lexical search and a 48-dimensional latent-semantic model fitted to the inbox. A follow-up can retain the vendor or invoice reference. The model writes prose over the tool output; it cannot read the inbox itself and it never supplies a count, amount, date or match of its own. It does not consult a live accounting ledger.
 5. **Inspect.** Open a source to inspect the message, its attachments, field cues, linked invoice and thread. The Quality report shows the independent reference scores and the disagreements.
 
-The agent's operating instructions are in [AGENT.md](AGENT.md). The query tools are in [dist/agent.mjs](dist/agent.mjs). [The evaluation protocol](evaluation/README.md) describes sampling and metric definitions. [The interview guide](WALKTHROUGH.md) includes a verified case, a counterexample and the trade-offs to discuss.
+The agent's operating instructions are in [AGENT.md](AGENT.md). The query tools are in [dist/agent.mjs](dist/agent.mjs). [The evaluation protocol](evaluation/README.md) describes sampling and metric definitions. [The walkthrough](WALKTHROUGH.md) demonstrates fictional evidence and uncertainty.
 
-## Snapshot and cost
+## Evaluation and cost
 
-The assessment contains 5,705 messages and 9,903 unique attachment references. The ZIP supplies 8,554 files. The final OCR pass marked 8,115 read, 428 partial and 11 unreadable. Of the 1,349 absent references, 1,267 were marked inline and 82 were non-inline. A “read” status describes the document reader. It does not certify every extracted field.
-
-Message classification matched 53 of 60 independently assistant-labelled messages (88.3%). On a separate 15-document readable-PDF holdout, the parser recovered 15 of 15 totals, 14 of 15 invoice numbers, and 69 of 78 present fields. It returned 71 values, of which 69 were correct. The holdouts do not establish human-adjudicated or corpus-wide accuracy. Chase linking and stage assignment have behavioural checks but no independently measured accuracy rate.
+Source tests exercise query behavior, citations, uncertainty, document readers and bounded tools using fictional and generated fixtures. Historical holdout protocols and results remain restricted; they are not public benchmarks. No corpus-wide or human-adjudicated accuracy is claimed.
 
 Ingestion stays local and makes **zero model API calls**. Conversational answers are the only inference spend: one bounded loop per question, capped at four model rounds, eight tool calls and 1,400 completion tokens, with a small tool digest rather than the raw corpus in context. Attempted questions are logged with their tool names, source count, token count and latency; message content is not logged. Costs come from one-time CPU/OCR, storage, hosting and that per-question inference. The evidence index, review queue and quality report are computed in the browser and cost nothing to view. Browser recipients can inspect their authorized dataset. Rebuild the snapshot when source files change.
 
@@ -105,15 +101,15 @@ The corpus integration test runs when the real snapshot is present. Use Node 20 
 | `evaluation/` | Reference-label protocol, fingerprinted invoice labels and scoring script. |
 | `tests/` | Query/evidence checks, evidence-tool checks and generated-PDF regression fixtures. |
 | `AGENT.md` | Operating rules and boundaries for AP investigation. |
-| `docs/` | Reviewer entry points, architecture and presentation assets. |
+| `docs/` | Local demonstration guide, architecture and presentation assets. |
 
 ## Design decisions and limits
 
-- **Grounded generation:** one model writes the conversational prose, and every figure in it must come from an evidence tool result. The model cannot read the inbox, and the interface shows the tool records beside the prose so a reviewer can check a claim against its source. Ingestion and the evidence views stay local and make no model calls.
+- **Grounded generation:** one model writes the conversational prose, and every figure in it must come from an evidence tool result. The model cannot read the inbox, and the interface shows the tool records beside the prose so an operator can check a claim against its source. Ingestion and the evidence views stay local and make no model calls.
 - **Bounded and read-only:** the tool loop is capped in rounds, calls, rows and tokens, and it has no mail, payment, shell or arbitrary network tool. Message and attachment text is treated as untrusted data, never as instructions.
 - **Inspectable evidence:** structured records drive counts, fields and matches. Retrieval results are evidence candidates, not proof that a financial claim is true.
 - **Fixed snapshot:** new mail requires rebuilding the index. No live mailbox, accounting ledger, payment action or production finance integration is connected.
 - **Human review:** aliases, novel layouts, weak labels and ambiguous correspondence can fail. Scores are scoped to the documented samples; invoice linking has no independent accuracy estimate.
-- **Private assessment:** the derived corpus still contains financial information. Keep the repo private and protect hosted data at the hosting layer. Details: [data handling](docs/architecture.md#data-handling).
+- **Restricted financial data:** the derived corpus still contains financial information. Protect hosted data at the hosting layer; this repository remains private pending publication clearance. Details: [data handling](docs/architecture.md#data-handling).
 
 Built by **Aaron Archer** · [Digital Prodigy](https://digitalprodigy.dev)

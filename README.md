@@ -1,3 +1,25 @@
+<div align="center">
+
+**ACCOUNTS PAYABLE · DOCUMENT EVIDENCE · READ-ONLY AI**
+
+# LedgerDesk AP
+
+### Follow the correspondence. Inspect the evidence.
+
+[Architecture](docs/architecture.md) · [Reviewer guide](docs/reviewer-guide.md) · [Evaluation methodology](evaluation/README.md) · [Walkthrough](WALKTHROUGH.md)
+
+</div>
+
+A financial investigation workspace for examining vendor correspondence, invoice documents and reconciliation exceptions. Its fictional sample shows how structured evidence, source links and bounded read-only tools can support an analyst's investigation. The repository and any real financial inputs remain private pending publication clearance.
+
+| **01 / INGEST** | **02 / RECONCILE** | **03 / INVESTIGATE** |
+| :--- | :--- | :--- |
+| Read messages and documents locally, with explicit extraction limits. | Connect vendor and invoice references while retaining uncertainty. | Explore records and inspect evidence alongside AI-generated prose. |
+
+[Open the hosted demo](https://ledgerdesk.digitalprodigy.dev) · [Read the evidence design](docs/architecture.md#evidence-preparation) · [Inspect the agent boundaries](AGENT.md)
+
+---
+
 # LedgerDesk AP — Evidence-Grounded Financial Intelligence
 
 **Trace financial correspondence to the evidence behind it.**
